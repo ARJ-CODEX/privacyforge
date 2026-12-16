@@ -1,2 +1,64 @@
-# privacyforge
-PrivacyForge by A.R.J: privacy cleanup, permission controls, secure deletion, and tracking protection for Linux.
+# PrivacyForge
+
+Ubuntu privacy audit and cleanup by A.R.J. A native Linux desktop application
+(AppImage and .deb) that shows the privacy traces your desktop keeps, and
+removes only what you select after a dry-run preview.
+
+Official GitHub: https://github.com/ARJ-CODEX
+
+## Highlights
+
+- **Overview** — a privacy score driven by concrete findings, with counts for
+  recent files, trash, history lines, thumbnails, browser cache, autostart,
+  and permission issues.
+- **Traces & Cleanup** — recent-files list, trash, thumbnail previews, shell
+  and tool history files (counts only, contents never shown), and browser/app
+  cache locations. Select exact items, review a dry-run preview with every
+  path and action, then confirm. Plans expire after five minutes; symbolic
+  links are refused; only allowlisted locations in your home folder can be
+  removed.
+- **Autostart** — login programs from user and system entries; toggling writes
+  a user override and never edits system entries.
+- **Permissions** — sensitive folders (`.ssh`, `.gnupg`, `.aws`, `.config`,
+  keyrings, `.netrc`, shell history) checked against recommended modes, with
+  fixes offered through the previewed cleanup flow.
+- **Metadata** — inspect JPEG, PNG, WebP, PDF, and ZIP-based documents
+  (DOCX, XLSX, PPTX, ODT, ODS, ODP, EPUB) for EXIF, XMP, text, and document
+  properties; save a cleaned copy for images and documents. The original is
+  never overwritten. PDF is inspect-only, stated plainly in the app.
+- **Desktop settings** — reads recent-file recording and automatic purge
+  settings when available; turning recording off is a previewed action.
+
+## Safety model
+
+The audit is read-only. The renderer never supplies filesystem paths for
+destructive actions: a scan registers exact items in the main process, a plan
+can only reference scanned items, and execution re-validates every target
+against an allowlist and refuses symbolic links. The interface is sandboxed
+with context isolation and no Node integration; untrusted text is rendered
+without HTML injection. No network access is used.
+
+## Install
+
+Download the AppImage or .deb from the release assets, verify `SHA256SUMS`,
+then run the AppImage or install the .deb with your package manager.
+Builds are unsigned; no trusted Linux signing identity is claimed.
+
+## Guide
+
+See [GUIDE.md](GUIDE.md). The same guide is available inside the app.
+
+## Pro and sponsoring
+
+This build is fully usable for free. Pro and sponsor paths are planned
+architecture only; no checkout, wallet, or license activation is active.
+
+## License
+
+Proprietary A.R.J License. See [LICENSE](LICENSE).
+
+## Contributor credit
+
+A verified bug reporter may opt in to be credited by chosen display name and
+GitHub profile as a development contributor. A.R.J remains the owner. See
+[CONTRIBUTING.md](CONTRIBUTING.md) and [CONTRIBUTORS.md](CONTRIBUTORS.md).

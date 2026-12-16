@@ -1,0 +1,43 @@
+{
+  "name": "privacyforge",
+  "version": "1.0.0",
+  "description": "PrivacyForge by A.R.J: Ubuntu privacy audit, preview-first cleanup, autostart and permissions review, and metadata cleaning.",
+  "author": "A.R.J",
+  "homepage": "https://github.com/ARJ-CODEX",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.mjs",
+    "dist:linux": "electron-builder --linux AppImage deb --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.arj.privacyforge",
+    "productName": "PrivacyForge",
+    "asar": true,
+    "directories": { "output": "dist" },
+    "extraResources": [{ "from": "bin/privacyforge-scan", "to": "privacyforge-scan" }],
+    "files": ["main.js", "preload.js", "core.js", "index.html", "style.css", "app.js", "guide.js", "icon-192.png", "icon-512.png", "LICENSE", "GUIDE.md"],
+    "linux": {
+      "target": [{ "target": "AppImage", "arch": ["x64"] }, { "target": "deb", "arch": ["x64"] }],
+      "category": "System",
+      "icon": "icon-512.png",
+      "synopsis": "Ubuntu privacy audit and preview-first cleanup by A.R.J.",
+      "description": "PrivacyForge by A.R.J: Ubuntu privacy audit, preview-first cleanup of recent files, trash, thumbnails, histories and caches, autostart and permissions review, and metadata cleaning. https://github.com/ARJ-CODEX",
+      "maintainer": "A.R.J <ARJ-CODEX@users.noreply.github.com>",
+      "artifactName": "PrivacyForge-${version}-linux-${arch}.${ext}",
+      "desktop": { "entry": {
+        "Name": "PrivacyForge",
+        "Comment": "Ubuntu privacy audit and cleanup by A.R.J",
+        "Categories": "System;Utility;",
+        "Keywords": "privacy;cleanup;recent;trash;history;metadata;ubuntu;",
+        "StartupWMClass": "PrivacyForge"
+      } }
+    },
+    "deb": { "depends": ["libgtk-3-0", "libnotify4", "libnss3", "libxss1", "libxtst6", "xdg-utils", "libatspi2.0-0", "libdrm2", "libgbm1", "libasound2"] }
+  }
+}
