@@ -133,3 +133,16 @@ body.reduced-motion *,body.reduced-motion *::before,body.reduced-motion *::after
   animation-duration:.001s!important;transition-duration:.001s!important}
 
 #content:focus{outline:none}
+
+/* Overflow hardening (2026-12-17 audit): modal command paths, item metadata
+   and oversized numbers must stay inside their frames at every size. */
+body{font-variant-numeric:lining-nums tabular-nums}
+.modal p,.modal h2,.preview-list div,.stat-label,.section-title,
+header h1,header p{overflow-wrap:anywhere}
+.card,.grid>*,.score-wrap>*{min-width:0}
+.item .meta{overflow-wrap:anywhere;max-width:100%}
+.item .body{min-width:0}
+.pill{max-width:100%;overflow-wrap:anywhere}
+.btn{max-width:100%;overflow-wrap:anywhere}
+.toolbar>*{min-width:0}
+input[type=search],select{max-width:100%}

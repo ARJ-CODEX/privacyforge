@@ -291,3 +291,48 @@ test('icon assets exist, transparent corners, no near-white', () => {
   assert.equal(png[0], 137); // PNG signature
   assert.ok(!fs.readFileSync(path.join(root, 'icon.svg'), 'utf8').match(/#fff|white/i));
 });
+
+/* ---- GameBoost-pattern audit regressions (2026-12-17) ---- */
+test('CSP: no inline style attributes; style-src stays self without unsafe-inline', () => {
+  for (const f of ['app.js', 'index.html', 'guide.js']) {
+    const src = fs.readFileSync(path.join(root, f), 'utf8');
+    assert.ok(!src.includes('style="'), f + ' must not emit inline style attributes');
+  }
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /style-src 'self'/);
+  assert.ok(!html.includes('unsafe-inline'));
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  assert.match(app, /style\.setProperty\('--p'/); // score ring via CSSOM
+});
+test('spawn: detached process group, group kill, exit-grace settle', () => {
+  const main = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
+  assert.match(main, /detached: true/);
+  assert.match(main, /killChildTree\(child, 'SIGKILL'\)/);
+  assert.match(main, /watchChildExit\(child/);
+  assert.ok(!main.includes('.unref('));
+});
+test('path guard: .. traversal and symlinked intermediate dir are refused', async () => {
+  assert.equal(core.isSafeDeleteTarget(HOME, HOME + '/.cache/../../etc/passwd'), false);
+  assert.equal(core.isSafeDeleteTarget(HOME, '/proc/self/mem'), false);
+  const fsp = fs.promises;
+  const tmp = await fsp.mkdtemp(path.join(require('node:os').tmpdir(), 'pf-path-'));
+  try {
+    const home = path.join(tmp, 'home'), outside = path.join(tmp, 'outside');
+    await fsp.mkdir(home); await fsp.mkdir(outside);
+    await fsp.writeFile(path.join(outside, 'evil.txt'), 'x');
+    await fsp.symlink(outside, path.join(home, '.cache'));
+    const lexical = path.join(home, '.cache', 'evil.txt');
+    assert.equal(core.isSafeDeleteTarget(home, lexical), true); // lexical check alone is fooled
+    const real = await fsp.realpath(lexical);
+    const realHome = await fsp.realpath(home);
+    assert.equal(core.isSafeDeleteTarget(realHome, real), false); // realpath recheck refuses
+    const main = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
+    assert.match(main, /assertRealInside\(item\.path, core\.isSafeDeleteTarget\)/);
+  } finally { await fsp.rm(tmp, { recursive: true, force: true }); }
+});
+test('metadata verify reads back the written file, not only the buffer', () => {
+  const main = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
+  assert.match(main, /const written = await fsp\.readFile\(save\.filePath\)/);
+  assert.match(main, /written\.equals\(buffer\)/);
+  assert.match(main, /inspectMetadata\(written, save\.filePath\)/);
+});

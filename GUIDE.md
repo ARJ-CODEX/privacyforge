@@ -1,5 +1,7 @@
 # PrivacyForge Guide
 
+Version 1.0.1. Download: https://github.com/ARJ-CODEX/privacyforge/releases
+
 By A.R.J. This guide is also available inside the app (Guide view).
 
 ## What PrivacyForge does
@@ -135,3 +137,7 @@ service when present and degrades gracefully without it.
 A verified bug reporter may opt in to be credited by chosen display name and
 GitHub profile as a development contributor. A.R.J remains the owner. See
 CONTRIBUTING.md and CONTRIBUTORS.md in the repository.
+
+## Closing the app and unsaved changes
+
+Closing the PrivacyForge window always asks Stay or Exit first, so the app never closes by accident from its main screen. The question is stronger when there are unsaved changes or work is running, and choosing Stay leaves everything untouched. Moving between views is immediate and keeps your cleanup selection. If a cleanup is running, exiting waits for it to finish before the app closes. After you confirm Exit, PrivacyForge stops its own helper processes and waits for cleanup, so no zombie or orphaned processes are left behind. Your saved data and settings are preserved.

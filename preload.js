@@ -1,6 +1,7 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('privacyForge', {
+  reportExitState: state => { ipcRenderer.invoke('back-law:state', state).catch(() => {}); },
   audit: () => ipcRenderer.invoke('pf:audit'),
   plan: (scanId, ids) => ipcRenderer.invoke('pf:plan', { scanId, ids }),
   execute: planId => ipcRenderer.invoke('pf:execute', { planId }),

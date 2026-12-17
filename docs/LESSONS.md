@@ -84,3 +84,63 @@ Reproduce with `python3 scripts/simulate.py` (needs `npm install` first).
 - **Solution:** build with `TMPDIR` pointed at a workspace directory with
   real disk space. The AppImage target succeeded first, which masked the
   cause until the deb log was captured in full.
+
+## Back law (2026-12-17)
+
+- **Lesson:** PrivacyForge closed its window with no Stay/Exit question, so a stray
+  close could discard unsaved work or stop a running operation silently, and
+  child-process cleanup on quit was fire-and-forget.
+- **Fix:** the main process intercepts window `close` (`back-law.js`),
+  asks Stay / Exit (stronger wording when the renderer reports unsaved
+  changes or running work, or the main process knows work is running), and
+  after a confirmed Exit runs cleanup and awaits it (SIGTERM, bounded wait,
+  then SIGKILL for survivors) so no zombie/orphaned processes remain.
+  Internal Back/navigation is immediate unless unsaved data or a running
+  operation would be lost. Smoke/simulation runs bypass the prompt.
+- **Reuse:** keep the renderer dirty/running report honest whenever a new
+  editor or long operation is added, and cover the guard with
+  `tests/back-law.test.mjs`.
+
+## GameBoost-pattern audit (2026-12-17)
+
+- **Spawn settle/kill:** `run()` settled only on `close` and timeout killed
+  only the direct child, so a grandchild inheriting the stdout pipe could
+  hang the wrapper and survive as an orphan. Fix: spawn `detached: true`
+  (own process group), kill the group via `killChildTree`, settle on
+  `exit` after a 500 ms pipe-drain grace (`watchChildExit`), plus a hard
+  settle deadline after timeout. Same helpers in `back-law.js`; the exit
+  cleanup bound timer is now cleared so it cannot keep the process alive.
+- **Path guard:** lexical `path.resolve` allowlist checks plus a final
+  `lstat` cannot see symlinked intermediate directories (for example
+  `~/.cache` pointing outside home, or a directory swapped between scan
+  and execute). Destructive actions now `realpath` the target (or its
+  parent for a trashed symlink) and re-run the allowlist check against
+  the real home. The old delete-children `/cache` suffix fallback was
+  removed; every generated candidate is inside a trace root.
+- **Read-back verification:** the metadata tool verified the in-memory
+  cleaned buffer, not the file it wrote. It now reads the saved copy
+  back, requires byte equality, and inspects the written bytes. The
+  picked file is also re-checked for a symlink swap at strip time.
+- **Checked, not present:** no crash-recovery journal or auto-revert
+  timer exists to overwrite or silently no-op; CSP `style-src 'self'`
+  was already respected (score ring uses CSSOM custom property, no
+  inline style attributes).
+
+## Visual overflow audit (2026-12-17)
+
+- **Autostart modal command path overflowed (2026-12-17 overflow audit).**
+  The confirmation modal paragraph had no wrap rule for unbroken command
+  paths (5/55 checks failed at every size). Solution:
+  `overflow-wrap:anywhere` on modal/preview/stat text, `min-width:0` on
+  grid/score-wrap children, item metadata wraps, tabular numbers.
+  Regression harness: `tools/ui-overflow.js` + `tools/ui-stub-preload.js`
+  (55/55 pass after the fix).
+
+## Permanent-test audit (2026-12-17, group C)
+
+- **No main-process mutation claim:** cleanup execution, autostart
+  toggles and metadata stripping could overlap and race the same paths.
+  Fix: one shared synchronous claim in main, taken before any
+  plan/token is consumed. Trash audit cap (400 items) now sets
+  `trashTruncated` and the UI says the byte total covers only the
+  first 400 instead of silently undercounting.

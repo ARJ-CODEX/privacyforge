@@ -1,6 +1,6 @@
 {
   "name": "privacyforge",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "PrivacyForge by A.R.J: Ubuntu privacy audit, preview-first cleanup, autostart and permissions review, and metadata cleaning.",
   "author": "A.R.J",
   "homepage": "https://github.com/ARJ-CODEX",
@@ -21,7 +21,7 @@
     "asar": true,
     "directories": { "output": "dist" },
     "extraResources": [{ "from": "bin/privacyforge-scan", "to": "privacyforge-scan" }],
-    "files": ["main.js", "preload.js", "core.js", "index.html", "style.css", "app.js", "guide.js", "icon-192.png", "icon-512.png", "LICENSE", "GUIDE.md"],
+    "files": ["main.js", "back-law.js","preload.js", "core.js", "index.html", "style.css", "app.js", "guide.js", "icon-192.png", "icon-512.png", "LICENSE", "GUIDE.md"],
     "linux": {
       "target": [{ "target": "AppImage", "arch": ["x64"] }, { "target": "deb", "arch": ["x64"] }],
       "category": "System",

@@ -1,3 +1,29 @@
+# PrivacyForge 1.0.1
+
+Back-law release by A.R.J. Native Linux desktop application: AppImage and
+.deb (x64), unsigned; verify downloads against SHA256SUMS.
+
+- Closing the window now asks Stay / Exit first, with stronger wording when
+  unsaved changes or a running operation would be lost.
+- Internal Back/navigation is immediate unless unsaved data or a running
+  operation is at stake, then it asks with clear Keep/Discard options.
+- A confirmed exit runs cleanup and waits for helper processes to end, so
+  no zombie or orphaned processes remain. Saved data and settings are
+  preserved.
+
+- Helper processes are spawned in their own process group and killed as
+  a group on timeout, cancel, and exit; a grandchild holding an output
+  pipe can no longer hang or outlive the app.
+- Cleanup targets are re-checked by real path immediately before
+  deletion, so a symlinked intermediate folder cannot redirect a
+  deletion outside the allowlisted home locations.
+- The metadata tool now verifies the cleaned copy by reading the
+  written file back before reporting success.
+
+- Permanent-test audit: cleanup, autostart and metadata actions share a main-process claim, and the trash scan reports when its cap truncates the count.
+
+---
+
 # PrivacyForge 1.0.0 — Release Notes
 
 By A.R.J. Native Linux desktop application for Ubuntu (x86_64).

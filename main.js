@@ -5,6 +5,7 @@
    reference scanned item ids, expires in five minutes, and is previewed in
    full (dry run) before the user confirms. Symlinks are refused. */
 const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const { installBackLaw, killChildrenAndWait, waitUntil, killChildTree, watchChildExit } = require('./back-law');
 const fs = require('fs');
 const fsp = require('fs/promises');
 const os = require('os');
@@ -30,17 +31,23 @@ function scannerPath() {
 function run(cmd, args, timeoutMs = 20000) {
   return new Promise(resolve => {
     let out = '', err = '', done = false, child;
-    try { child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] }); }
+    try { child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], detached: true }); }
     catch (e) { return resolve({ code: -1, out, err: String(e) }); }
     children.add(child);
-    const timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch {} }, timeoutMs);
+    let hardTimer = null;
+    const timer = setTimeout(() => {
+      killChildTree(child, 'SIGKILL');
+      hardTimer = setTimeout(() => finish(-1), 1500);
+    }, timeoutMs);
+    const cancelExitWatch = watchChildExit(child, code => finish(code));
     child.stdout.on('data', d => { if (out.length < 4_000_000) out += d; });
     child.stderr.on('data', d => { if (err.length < 200_000) err += d; });
     child.on('error', e => finish(-1, String(e)));
     child.on('close', code => finish(code == null ? -1 : code));
     function finish(code, e) {
       if (done) return; done = true;
-      clearTimeout(timer); children.delete(child);
+      clearTimeout(timer); if (hardTimer) clearTimeout(hardTimer);
+      cancelExitWatch(); children.delete(child);
       resolve({ code, out, err: e || err });
     }
   });
@@ -143,6 +150,7 @@ async function audit() {
         risk: 'medium', action: 'Delete permanently' });
     });
     summary.trashCount = trashNames.length;
+    summary.trashTruncated = trashNames.length > paths.length;
   }
 
   /* Thumbnails */
@@ -273,10 +281,14 @@ async function autostartList() {
   }
   return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
-async function autostartToggle(file, enabled) {
+async function autostartToggle(file, enabled) { return withMutation(() => autostartToggleClaimed(file, enabled)); }
+async function autostartToggleClaimed(file, enabled) {
   if (!core.validateAutostartFile(file)) throw new Error('Invalid autostart file');
   const userDir = path.join(HOME, '.config', 'autostart');
   await fsp.mkdir(userDir, { recursive: true });
+  if (await fsp.realpath(userDir) !==
+      path.join(await fsp.realpath(HOME), '.config', 'autostart'))
+    throw new Error('Refused symbolic link');
   const target = path.join(userDir, file);
   let text = await readText(target, 256 * 1024);
   if (!text) text = await readText(path.join('/etc/xdg/autostart', file), 256 * 1024);
@@ -346,7 +358,19 @@ function makePlan(scanId, ids) {
     preview: items.map(i => ({ label: i.label, action: i.action, path: i.path || '(desktop setting)',
       bytes: i.bytes || 0, risk: i.risk })) };
 }
-async function executePlan(planId) {
+/* Main-process mutation claim (not renderer-only): cleanup execution,
+   autostart toggles and metadata stripping must never overlap, or two
+   plans could delete/write the same paths concurrently. Claimed
+   synchronously before any plan/token is consumed, so a refused
+   operation can be retried unchanged. */
+let mutationBusy = false;
+async function withMutation(fn) {
+  if (mutationBusy) throw new Error('Another privacy change is already running. Wait for it to finish, then try again.');
+  mutationBusy = true;
+  try { return await fn(); } finally { mutationBusy = false; }
+}
+async function executePlan(planId) { return withMutation(() => executePlanClaimed(planId)); }
+async function executePlanClaimed(planId) {
   const plan = plans.get(planId);
   plans.delete(planId);
   if (!plan || plan.expires < Date.now()) throw new Error('This plan expired. Review a new dry-run preview.');
@@ -366,30 +390,57 @@ async function refuseSymlink(p) {
   if (st.isSymbolicLink()) throw new Error('Refused symbolic link');
   return st;
 }
+/* Lexical path.resolve checks cannot see symlinked intermediate
+   directories (for example ~/.cache -> /etc, or a directory swapped for
+   a symlink between scan and execute). Before any destructive action,
+   resolve the real path and re-run the same allowlist check against the
+   real home directory. */
+async function assertRealInside(p, checker) {
+  const realHome = await fsp.realpath(HOME);
+  const real = await fsp.realpath(p);
+  if (!checker(realHome, real)) throw new Error('Blocked unsafe path');
+  return real;
+}
+async function assertRealParentInside(p, checker) {
+  const realHome = await fsp.realpath(HOME);
+  const realParent = await fsp.realpath(path.dirname(p));
+  if (!checker(realHome, realParent)) throw new Error('Blocked unsafe path');
+  return realParent;
+}
 async function executeItem(item) {
   if (item.kind === 'clear-recent') {
-    await refuseSymlink(item.path).catch(e => { if (e.code !== 'ENOENT') throw e; });
+    const exists = await refuseSymlink(item.path)
+      .then(() => true).catch(e => { if (e.code === 'ENOENT') return false; throw e; });
+    if (exists) await assertRealInside(item.path, core.isSafeDeleteTarget);
     await fsp.mkdir(path.dirname(item.path), { recursive: true });
+    const realHome = await fsp.realpath(HOME);
+    if (await fsp.realpath(path.dirname(item.path)) !==
+        path.join(realHome, '.local', 'share'))
+      throw new Error('Blocked unsafe path');
     await fsp.writeFile(item.path, core.EMPTY_XBEL, 'utf8');
   } else if (item.kind === 'delete-path' || item.kind === 'delete-trash') {
     if (!core.isSafeDeleteTarget(HOME, item.path)) throw new Error('Blocked unsafe path');
     const st = await fsp.lstat(item.path);
     if (st.isSymbolicLink()) {
       // A trashed symlink is unlinked itself; its target is never touched.
-      // Symlinks anywhere else stay refused.
+      // Symlinks anywhere else stay refused. The parent directory must
+      // still really be inside the allowlist (no symlinked ancestors).
       if (item.kind !== 'delete-trash') throw new Error('Refused symbolic link');
+      await assertRealParentInside(item.path, core.isSafeDeleteTarget);
       await fsp.unlink(item.path);
     } else {
+      await assertRealInside(item.path, core.isSafeDeleteTarget);
       await fsp.rm(item.path, { recursive: true, force: false });
     }
     if (item.kind === 'delete-trash' && item.infoPath &&
         core.isSafeDeleteTarget(HOME, item.infoPath)) {
+      await assertRealParentInside(item.infoPath, core.isSafeDeleteTarget);
       await fsp.rm(item.infoPath, { force: true });
     }
   } else if (item.kind === 'delete-children') {
-    if (!core.isSafeDeleteTarget(HOME, item.path) &&
-        !/(\/\.cache|\/cache)$/.test(path.resolve(item.path)))
+    if (!core.isSafeDeleteTarget(HOME, item.path))
       throw new Error('Blocked unsafe path');
+    await assertRealInside(item.path, core.isSafeDeleteTarget);
     const st = await refuseSymlink(item.path);
     if (!st.isDirectory()) throw new Error('Cache location is not a folder');
     for (const name of await fsp.readdir(item.path)) {
@@ -401,11 +452,14 @@ async function executeItem(item) {
   } else if (item.kind === 'truncate') {
     if (!core.isHistoryFile(HOME, item.path)) throw new Error('Blocked unsafe path');
     await refuseSymlink(item.path);
+    await assertRealInside(item.path, core.isHistoryFile);
     await fsp.truncate(item.path, 0);
   } else if (item.kind === 'chmod') {
     if (!core.isSensitivePath(HOME, item.path) && item.path !== path.join(HOME, '.bash_history'))
       throw new Error('Blocked unsafe path');
     await refuseSymlink(item.path);
+    await assertRealInside(item.path, (h, r) =>
+      core.isSensitivePath(h, r) || r === path.join(h, '.bash_history'));
     await fsp.chmod(item.path, item.mode);
   } else if (item.kind === 'gsetting') {
     if (item.key !== 'remember-recent-files') throw new Error('Blocked setting');
@@ -440,9 +494,13 @@ async function pickAndInspect() {
     kind: info.kind, valid: info.valid, strippable: !!info.strippable,
     findings: info.findings, entryCount: info.entryCount || null };
 }
-async function stripPicked(token) {
+async function stripPicked(token) { return withMutation(() => stripPickedClaimed(token)); }
+async function stripPickedClaimed(token) {
   const file = pickedFiles.get(String(token));
   if (!file) throw new Error('Choose the file again');
+  const pickedStat = await fsp.lstat(file);
+  if (pickedStat.isSymbolicLink() || !pickedStat.isFile())
+    throw new Error('Symbolic links are not accepted. Choose the real file.');
   const buf = await fsp.readFile(file);
   const { buffer, removed, kind } = core.stripMetadata(buf, file);
   if (!removed.length) throw new Error('No removable metadata was found');
@@ -459,7 +517,12 @@ async function stripPicked(token) {
     if (e.code === 'EEXIST') throw new Error('That file already exists. Choose another name.');
     throw e;
   });
-  const verify = core.inspectMetadata(buffer, save.filePath);
+  // Read back what was actually written and verify that, not only the
+  // in-memory buffer: a short or corrupted write must not pass as clean.
+  const written = await fsp.readFile(save.filePath);
+  if (!written.equals(buffer))
+    throw new Error('The saved copy could not be verified. It may be incomplete.');
+  const verify = core.inspectMetadata(written, save.filePath);
   return { saved: save.filePath, removed, kind, bytesBefore: buf.length,
     bytesAfter: buffer.length,
     remaining: verify.findings.filter(f => !f.kept).map(f => f.type) };
@@ -475,7 +538,7 @@ function handle(channel, fn) {
 }
 handle('pf:audit', () => audit());
 handle('pf:plan', ({ scanId, ids }) => makePlan(String(scanId), ids));
-handle('pf:execute', ({ planId }) => executePlan(String(planId)));
+handle('pf:execute', ({ planId }) => backLawTrack(() => executePlan(String(planId))));
 handle('pf:autostart', () => autostartList());
 handle('pf:autostart-toggle', ({ file, enabled }) => autostartToggle(String(file), !!enabled));
 handle('pf:permissions', () => permissionsList());
@@ -485,6 +548,23 @@ handle('pf:metadata-strip', ({ token }) => stripPicked(token));
 handle('pf:entitlement', () => core.entitlement());
 handle('pf:open-home', async () => { await shell.openPath(HOME); return { ok: true }; });
 
+/* Back law (2026-12-17): closing the window asks Stay / Exit first,
+   with stronger wording while work is running; a confirmed exit runs
+   cleanup and waits for it, leaving no zombie processes. */
+let backLawBusy = 0;
+function backLawTrack(fn) {
+  backLawBusy++;
+  return Promise.resolve().then(fn).finally(() => { backLawBusy--; });
+}
+const backLaw = installBackLaw({
+  app, dialog, ipcMain, appName: 'PrivacyForge',
+  runningDetail: 'A privacy cleanup is running. Exiting will wait for it to finish before closing.',
+  getRunning: () => backLawBusy > 0,
+  cleanup: async () => {
+    await waitUntil(() => backLawBusy === 0, 20000);
+        await killChildrenAndWait(children);
+  },
+});
 function createWindow() {
   win = new BrowserWindow({
     width: 1180, height: 800, minWidth: 760, minHeight: 540,
@@ -497,6 +577,7 @@ function createWindow() {
   });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());
+  backLaw.guard(win);
   win.loadFile(path.join(__dirname, 'index.html'));
   if (process.argv.includes('--smoke')) {
     win.webContents.once('did-finish-load', async () => {
@@ -646,5 +727,5 @@ else {
     }
   });
   app.on('window-all-closed', () => app.quit());
-  app.on('before-quit', () => { for (const c of children) { try { c.kill('SIGTERM'); } catch {} } });
+  app.on('before-quit', () => { for (const c of children) killChildTree(c, 'SIGTERM'); });
 }
