@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.2
+
+- Hardening update from a full self-audit of the audit and cleanup engine.
+- Recent-files parser: unclosed bookmarks can no longer freeze parsing.
+- Autostart toggle: keys in other sections can no longer fake success.
+- Permissions: world-writable home folder and setuid sensitive files are
+  now flagged as needing fixes.
+- Cleanup allowlist: container folders themselves are never deletion
+  targets; plans are deduplicated and capped, results reported honestly.
+- Labels are sanitized against bidi spoofing characters.
+- Metadata: truncated JPEGs are invalid and APP12/JFXX segments are
+  flagged and stripped; PNG/WebP files without real image data are
+  rejected; ZIP comments are flagged and stripped and local/central
+  name mismatches are refused.
+- Renderer: audit refresh no longer races itself and selection survives
+  refresh.
+- Unsigned Linux x86_64 AppImage and .deb; verify the SHA-256 checksums.
+
 ## 1.0.1
 
 - Back law: closing the PrivacyForge window now asks Stay / Exit first, with

@@ -1,3 +1,29 @@
+# PrivacyForge 1.0.2
+
+Hardening release by A.R.J. Native Linux desktop application: AppImage and
+.deb (x64), unsigned; verify downloads against SHA256SUMS.
+
+- Recent-files parsing can no longer be frozen by malformed entries.
+- Autostart toggling and permission checks can no longer report false
+  success; a world-writable home folder and setuid sensitive files are
+  now flagged for fixing.
+- Cleanup plans are deduplicated and capped, container folders are never
+  deletion targets, and results are reported honestly.
+- Displayed labels are sanitized against spoofing characters.
+- Metadata inspection is stricter: truncated or data-less images are
+  rejected, extra JPEG segments and ZIP comments are flagged and
+  stripped from cleaned copies, and mismatched ZIP entries are refused.
+- The audit view no longer races itself on refresh, and your selection
+  survives a refresh.
+
+## Assets
+
+- `PrivacyForge-1.0.2-linux-x86_64.AppImage`
+- `PrivacyForge-1.0.2-linux-amd64.deb`
+- `SHA256SUMS` — verify downloads against these checksums.
+
+---
+
 # PrivacyForge 1.0.1
 
 Back-law release by A.R.J. Native Linux desktop application: AppImage and

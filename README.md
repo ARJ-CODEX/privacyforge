@@ -63,7 +63,16 @@ A verified bug reporter may opt in to be credited by chosen display name and
 GitHub profile as a development contributor. A.R.J remains the owner. See
 [CONTRIBUTING.md](CONTRIBUTING.md) and [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
-## Version 1.0.1 — closing and unsaved changes
+## Version 1.0.2 — hardening update
+
+Version 1.0.2 hardens the audit and cleanup engine: hostile or malformed
+files (recent-files lists, images, ZIP-based documents) are rejected or
+flagged instead of being trusted, autostart and permission checks can no
+longer report false success, cleanup plans are deduplicated and capped,
+and labels are sanitized against spoofing characters. The closing and
+unsaved-changes behavior from 1.0.1 is unchanged, as described below.
+
+### Closing and unsaved changes (since 1.0.1)
 
 Closing the PrivacyForge window always asks **Stay** or **Exit** first, so the
 app never closes by accident from its main screen. The question is
@@ -74,7 +83,7 @@ After you confirm Exit, PrivacyForge stops its own helper processes and waits
 for cleanup, so no zombie or orphaned processes are left behind. Saved
 data and settings are preserved.
 
-Download PrivacyForge 1.0.1 (AppImage or .deb, Linux x86_64, unsigned) from
+Download PrivacyForge 1.0.2 (AppImage or .deb, Linux x86_64, unsigned) from
 the official releases page:
 https://github.com/ARJ-CODEX/privacyforge/releases — verify your download
 against the published `SHA256SUMS` before installing.

@@ -16,7 +16,7 @@ window.PRIVACYFORGE_GUIDE = [
   ['Autostart', [
     'Entries come from ~/.config/autostart (yours) and /etc/xdg/autostart (system). Toggling writes a user override in your own autostart folder; system entries are never edited. Review the command each entry runs before trusting it.']],
   ['Permissions', [
-    'PrivacyForge checks your home folder and sensitive locations such as .ssh, .gnupg, .aws, .config, keyrings, .netrc, and the shell history file. Sensitive folders should normally be 700 and sensitive files 600, so other accounts on the machine cannot read them. Fixes are offered as previewed cleanup items, never applied silently.']],
+    'PrivacyForge checks your home folder and sensitive locations such as .ssh, .gnupg, .aws, .config, keyrings, .netrc, and the shell history file. Sensitive folders should normally be 700 and sensitive files 600, so other accounts on the machine cannot read them. A world-writable home folder is also flagged, with 755 as the recommended fix. Fixes are offered as previewed cleanup items, never applied silently.']],
   ['Metadata tool', [
     'Choose a JPEG, PNG, WebP, PDF, or ZIP-based document (DOCX, XLSX, PPTX, ODT, ODS, ODP, EPUB). PrivacyForge lists embedded metadata such as EXIF camera and GPS data, XMP editing history, text chunks, and document properties.',
     'For images and ZIP-based documents it can save a cleaned copy with that metadata removed. The original is never overwritten, and the copy is re-inspected after writing. Color profiles are kept so colors do not shift.',

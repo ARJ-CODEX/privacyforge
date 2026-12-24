@@ -1,6 +1,6 @@
 # PrivacyForge Guide
 
-Version 1.0.1. Download: https://github.com/ARJ-CODEX/privacyforge/releases
+Version 1.0.2. Download: https://github.com/ARJ-CODEX/privacyforge/releases
 
 By A.R.J. This guide is also available inside the app (Guide view).
 
@@ -67,7 +67,8 @@ it.
 PrivacyForge checks your home folder and sensitive locations such as `.ssh`,
 `.gnupg`, `.aws`, `.config`, keyrings, `.netrc`, and the shell history file.
 Sensitive folders should normally be `700` and sensitive files `600`, so other
-accounts on the machine cannot read them. Fixes are offered as previewed
+accounts on the machine cannot read them. A world-writable home folder is
+also flagged, with `755` as the recommended fix. Fixes are offered as previewed
 cleanup items, never applied silently.
 
 ## Metadata tool

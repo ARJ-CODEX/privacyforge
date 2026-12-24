@@ -20,3 +20,16 @@ and retains decision authority. Spam and self-promotion are rejected.
 All repository and application content is in English. Changes must keep the
 safety model: read-only audit, dry-run preview, explicit confirmation,
 allowlisted targets, symbolic-link refusal, and no network use.
+
+## Building from a fresh checkout
+
+The Rust trace-size scanner binary (`bin/privacyforge-scan`) is not stored
+in the repository. Build it before packaging, or the packaged app falls
+back to the slower Node size engine:
+
+```sh
+npm ci
+npm run build:scanner   # requires a Rust toolchain (cargo)
+npm test
+npm run dist:linux      # AppImage and .deb into dist/
+```

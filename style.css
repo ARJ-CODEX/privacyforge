@@ -15,6 +15,7 @@ body{background:
 #app{display:flex;height:100vh}
 #drawer{width:252px;flex:0 0 252px;background:linear-gradient(180deg,#101014,#0c0c0f);
   border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:18px;
+  overflow-y:auto;overflow-x:hidden;
   transition:transform .34s cubic-bezier(.22,1,.36,1);z-index:30}
 .brand{display:flex;gap:12px;align-items:center;padding:2px 6px;min-width:0}
 .brand img{border-radius:12px;flex:0 0 auto}

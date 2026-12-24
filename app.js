@@ -98,14 +98,29 @@ function loading(label) {
   row.append(el('div', 'spinner'), el('span', null, label));
   content.append(row);
 }
-async function runAudit(announce) {
+let auditPromise = null;
+function runAudit(announce) {
+  if (auditPromise) return auditPromise; // join, never race a second audit
+  auditPromise = runAuditOnce(announce).finally(() => { auditPromise = null; });
+  return auditPromise;
+}
+async function runAuditOnce(announce) {
+  // Preserve the cleanup selection across a refresh (item ids change per
+  // scan, so remap by category+path+label) instead of silently discarding
+  // the user's unsaved selection.
+  const keepKeys = new Set((auditData ? auditData.items : [])
+    .filter(i => selected.has(i.id))
+    .map(i => `${i.category}|${i.path || ''}|${i.label}`));
   loading('Auditing privacy traces (read-only)…');
   try {
     auditData = await api.audit();
-    selected = new Set();
+    selected = new Set(auditData.items
+      .filter(i => keepKeys.has(`${i.category}|${i.path || ''}|${i.label}`))
+      .map(i => i.id));
     if (announce) toast('Audit complete. Nothing was changed.');
   } catch (e) {
     auditData = null;
+    selected = new Set();
     toast('Audit failed: ' + e.message);
   }
   render();
@@ -174,12 +189,14 @@ function renderOverview() {
   const grid = el('div', 'grid');
   grid.style.marginTop = '16px';
   grid.append(
-    statCard('Recent files recorded', String(s.recentCount),
+    statCard('Recent files recorded', String(s.recentCount) + (s.recentTruncated ? '+' : ''),
       s.rememberRecent === true ? 'Desktop is set to record recent files.' :
       s.rememberRecent === false ? 'Recording is turned off.' : 'Desktop setting unavailable.', 'cleanup'),
     statCard('Trash', `${s.trashCount} item(s)`, formatBytes(s.trashBytes) +
       (s.trashTruncated ? ' in the first 400 items shown; more are waiting in the trash.' : ' waiting in the trash.'), 'cleanup'),
-    statCard('History lines', String(s.historyLines), 'Shell and tool histories. Contents are never shown.', 'cleanup'),
+    statCard('History lines', String(s.historyLines) + (s.historyTruncated ? '+' : ''),
+      'Shell and tool histories. Contents are never shown.' +
+      (s.historyTruncated ? ' A very large history file was counted up to a cap.' : ''), 'cleanup'),
     statCard('Thumbnail previews', String(s.thumbnailFiles), formatBytes(s.thumbnailBytes) + ' of preview images.', 'cleanup'),
     statCard('Browser / app cache', formatBytes(s.browserCacheBytes),
       `${s.browserLocations} cache location(s). Profile data is not touched.`, 'cleanup'),

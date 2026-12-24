@@ -124,7 +124,11 @@ function installBackLaw({ app, dialog, ipcMain, appName, getRunning, runningDeta
   let confirmed = false;
   let asking = false;
   if (ipcMain && typeof ipcMain.handle === 'function') {
-    ipcMain.handle('back-law:state', (_event, state) => {
+    ipcMain.handle('back-law:state', (event, state) => {
+      // Only the app's own file:// renderer may report exit state.
+      const frame = event && event.senderFrame;
+      if (frame && frame.url && !String(frame.url).startsWith('file://'))
+        return { ok: false };
       rendererState = {
         dirty: !!(state && state.dirty),
         running: !!(state && state.running),
