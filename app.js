@@ -575,10 +575,9 @@ async function renderPro() {
     'Planned: scheduled audits, saved cleanup profiles, and multi-location reports, ' +
     'with entitlement and license-key activation designed in. ' + ent.note);
   pro.append(el('span', 'pill', 'Not sold yet'));
-  const sponsor = card('Sponsoring (planned)',
-    'A sponsor path, including a crypto payment gateway, is planned once the owner publishes ' +
-    'payment details. This build contains no wallet address, checkout, or donation link, ' +
-    'and never asks for payment information.');
+  const sponsor = card('Sponsoring',
+    'To support A.R.J, tap the coffee icon — it opens the official donate page. ' +
+    'This build itself never asks for payment information.');
   grid.append(free, pro, sponsor);
   content.append(grid);
 }
@@ -607,10 +606,11 @@ function backLawConfirm({ title, body, keepLabel = 'Keep editing', discardLabel 
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', title);
     overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;' +
-      'align-items:center;justify-content:center;padding:18px;box-sizing:border-box;' +
+      'align-items:center;justify-content:center;box-sizing:border-box;' +
+      'padding:18px 18px calc(18px + var(--arj-strip,82px));' +
       'background:rgba(0,0,0,.72)';
     const card = document.createElement('div');
-    card.style.cssText = 'box-sizing:border-box;width:min(440px,92vw);max-height:88vh;overflow:auto;' +
+    card.style.cssText = 'box-sizing:border-box;width:min(440px,92vw);max-height:100%;overflow:auto;' +
       'background:linear-gradient(160deg,#1c1a17,#0a0a0c 55%);color:#f5efe2;' +
       'border:1px solid #e8b33c;border-radius:16px;padding:22px;' +
       'box-shadow:0 18px 50px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14);' +

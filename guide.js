@@ -24,7 +24,7 @@ window.PRIVACYFORGE_GUIDE = [
   ['Desktop privacy settings', [
     'When available, PrivacyForge reads the desktop privacy settings for recording recent files and automatic trash and temporary-file removal. If recent-file recording is on, a previewed cleanup item can turn it off. You can change it back in system Settings at any time.']],
   ['Pro and sponsoring', [
-    'This build is fully usable for free. A Pro tier and sponsor path are planned architecture only: no checkout, payment, wallet, or license activation is active in this build, and nothing in the app asks for payment details.']],
+    'This build is fully usable for free. A Pro tier is planned architecture only: no Pro checkout or license activation is active in this build, and nothing in the app asks for payment details. To support A.R.J, tap the coffee icon — it opens the official donate page.']],
   ['Limitations, stated plainly', [
     'PrivacyForge covers your user account on this machine. It does not erase data held by online services, browser sync, backups, other user accounts, or system logs, and it does not securely overwrite free disk space. Deleted files may remain recoverable from storage until overwritten; use full-disk encryption for data at rest.',
     'Browser history, cookies, and saved passwords are managed inside each browser; PrivacyForge reports cache locations and clears cache only.',

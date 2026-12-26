@@ -610,7 +610,7 @@ function stripMetadata(buf, filename) {
   throw new Error('Unsupported file type. Supported: JPEG, PNG, WebP, and ZIP-based documents (DOCX, XLSX, PPTX, ODT, ODS, ODP, EPUB).');
 }
 
-/* ---- Pro / sponsor architecture (placeholder only, no checkout) ---- */
+/* ---- Pro architecture (placeholder only, no Pro checkout) ---- */
 function entitlement() {
   return { tier: 'free', proAvailable: false,
     note: 'Pro is not sold yet. No payment or license activation is active in this build.' };

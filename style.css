@@ -3,6 +3,7 @@
   --text:#e9dcbc;--muted:#b3a888;--gold:#e8b93e;--gold2:#ffd970;
   --red:#e0232e;--red2:#ff4b55;--green:#43d17c;--amber:#f0a63c;
   --radius:16px;--shadow:0 18px 44px rgba(0,0,0,.55);
+  --faint:#aa9c78;--ease:cubic-bezier(.22,.9,.28,1);
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -33,6 +34,7 @@ body{background:
 .nav-item .dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:0 0 8px}
 .nav-item.active .dot{background:var(--gold);box-shadow:0 0 10px var(--gold)}
 .drawer-foot{margin-top:auto;color:var(--muted);font-size:13px;padding:0 6px}
+.drawer-foot p{margin:10px 0 0;text-align:center}
 .switch-row{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;min-height:36px}
 main{flex:1;display:flex;flex-direction:column;min-width:0}
 header{display:flex;align-items:center;gap:14px;padding:18px 26px 12px;flex-wrap:wrap}
@@ -42,7 +44,7 @@ header p{margin:0;color:var(--muted)}
 .icon-btn{display:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;
   width:44px;height:44px;cursor:pointer;flex-direction:column;gap:5px;align-items:center;justify-content:center;flex:0 0 auto}
 .icon-btn span{display:block;width:20px;height:2px;background:var(--gold);border-radius:2px;transition:transform .3s,opacity .3s}
-#content{flex:1;overflow:auto;padding:8px 26px 34px;scroll-behavior:auto;min-width:0}
+#content{flex:1;overflow:auto;padding:8px 26px 32px;scroll-behavior:auto;min-width:0}
 .btn{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405;border:0;border-radius:12px;
   padding:10px 18px;font-weight:650;font-size:14px;cursor:pointer;min-height:44px;
   transition:transform .18s,filter .18s,opacity .18s;max-width:100%}
@@ -67,12 +69,12 @@ header p{margin:0;color:var(--muted)}
 .score-ring small{position:relative;color:var(--muted)}
 .stat{font-size:28px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
 .stat-label{color:var(--muted);font-size:13px}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:650;
+.footer bar{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:650;
   border:1px solid var(--line);color:var(--muted);vertical-align:middle}
-.pill.low{color:var(--green);border-color:rgba(67,209,124,.5)}
-.pill.medium{color:var(--amber);border-color:rgba(240,166,60,.55)}
-.pill.high{color:var(--red2);border-color:rgba(255,75,85,.6)}
-.pill.gold{color:var(--gold);border-color:rgba(232,185,62,.55)}
+.footer bar.low{color:var(--green);border-color:rgba(67,209,124,.5)}
+.footer bar.medium{color:var(--amber);border-color:rgba(240,166,60,.55)}
+.footer bar.high{color:var(--red2);border-color:rgba(255,75,85,.6)}
+.footer bar.gold{color:var(--gold);border-color:rgba(232,185,62,.55)}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
 .toolbar .spacer{flex:1}
 input[type="search"],select{background:var(--panel);color:var(--text);border:1px solid var(--line);
@@ -106,7 +108,7 @@ th{color:var(--muted);font-weight:600}
 .preview-list{border:1px solid var(--line);border-radius:12px;padding:10px 14px;max-height:300px;overflow:auto}
 .preview-list div{padding:7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .preview-list div:last-child{border-bottom:0}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+#toast{position:fixed;left:50%;bottom:124px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
   background:#1e1e26;border:1px solid var(--gold);color:var(--text);border-radius:12px;padding:12px 18px;
   z-index:60;transition:transform .3s,opacity .3s;max-width:min(92vw,560px);overflow-wrap:anywhere}
 #toast.show{transform:translate(-50%,0);opacity:1}
@@ -122,7 +124,7 @@ th{color:var(--muted);font-weight:600}
   #drawer{position:fixed;left:0;top:0;bottom:0;transform:translateX(-105%);box-shadow:var(--shadow)}
   #drawer.open{transform:none}
   .icon-btn{display:flex}
-  #content{padding:8px 16px 30px}
+  #content{padding:8px 16px 32px}
   header{padding:14px 16px 10px}
   .item{flex-wrap:wrap}
   .item .meta{text-align:left}
@@ -143,7 +145,49 @@ header h1,header p{overflow-wrap:anywhere}
 .card,.grid>*,.score-wrap>*{min-width:0}
 .item .meta{overflow-wrap:anywhere;max-width:100%}
 .item .body{min-width:0}
-.pill{max-width:100%;overflow-wrap:anywhere}
+.footer bar{max-width:100%;overflow-wrap:anywhere}
 .btn{max-width:100%;overflow-wrap:anywhere}
 .toolbar>*{min-width:0}
 input[type=search],select{max-width:100%}
+
+/* A.R.J links: GitHub, apps home, donate */
+.arj-links{display:flex;align-items:center;justify-content:center;gap:14px}
+.arj-links a{width:46px;height:46px;flex:none;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#f6d365;background:linear-gradient(160deg,#23232f,#101016);border:1px solid rgba(232,183,58,.55);box-shadow:0 8px 20px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,240,190,.28);transition:transform .18s var(--ease),border-color .18s}
+.arj-links a:hover{transform:translateY(-2px) scale(1.04);border-color:#e01e2b}
+.arj-links a:active{transform:scale(.93)}
+.arj-links svg{width:25px;height:25px;fill:currentColor}
+.arj-links img{width:100%;height:100%;object-fit:cover;display:block}
+.drawer-foot .arj-links{margin:14px 0 2px}
+@media(prefers-reduced-motion:reduce){.arj-links a{transition:none}}
+
+.arj-copy{margin:5px 0 0;text-align:center;color:var(--faint);font-size:11px;line-height:1.2;letter-spacing:.4px}
+/* Menu-only A.R.J links (user law 2026-12-26): the menu/sidebar is
+   always open on desktop (hidden overlay drawer on narrow), so no
+   bottom footer bar in any state; the one icon set + © A.R.J live
+   in the menu footer and the old reserved strip is reclaimed
+   (--arj-strip stays 0). */
+:root{--arj-strip:0px}
+#app{height:calc(100vh - var(--arj-strip));overflow:hidden}
+main{min-height:0}
+#content{flex:1 1 auto;min-height:0;padding-bottom:32px;scrollbar-gutter:stable}
+.brand,.drawer-foot{flex:none}
+#nav{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
+.modal-back{padding-bottom:calc(18px + var(--arj-strip))}
+.modal{max-height:100%}
+#toast{bottom:calc(var(--arj-strip) + 14px)}
+@media (max-width:900px){
+  #drawer{bottom:var(--arj-strip)}
+  #content{padding-bottom:32px}
+}
+
+@media (min-width:901px){
+  :root{--arj-strip:0px}
+  /* Toast/modal shift right of the 252px sidebar so they never
+     overlap the sidebar footer icons. */
+  #toast{left:calc(50% + 126px);bottom:24px;max-width:min(560px,calc(100vw - 292px))}
+  .modal-back{padding:20px 20px 20px 272px}
+}
+body:has(#drawer.open){--arj-strip:0px}
+body:has(#drawer.open)
+/* Toast stays above the drawer-footer icons while the menu is open. */
+body:has(#drawer.open) #toast{bottom:118px}

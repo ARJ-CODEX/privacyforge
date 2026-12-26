@@ -1,6 +1,6 @@
 # PrivacyForge Guide
 
-Version 1.0.2. Download: https://github.com/ARJ-CODEX/privacyforge/releases
+Version 1.0.3. Download: https://github.com/ARJ-CODEX/privacyforge/releases
 
 By A.R.J. This guide is also available inside the app (Guide view).
 
@@ -94,9 +94,9 @@ back in system Settings at any time.
 
 ## Pro and sponsoring
 
-This build is fully usable for free. A Pro tier and sponsor path are planned
-architecture only: no checkout, payment, wallet, or license activation is
-active in this build, and nothing in the app asks for payment details.
+This build is fully usable for free. A Pro tier is planned architecture
+only: no Pro checkout or license activation is active in this build, and
+nothing in the app asks for payment details. To support A.R.J, tap the coffee icon — it opens the official donate page.
 
 ## Limitations, stated plainly
 

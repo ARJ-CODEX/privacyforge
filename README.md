@@ -4,8 +4,6 @@ Ubuntu privacy audit and cleanup by A.R.J. A native Linux desktop application
 (AppImage and .deb) that shows the privacy traces your desktop keeps, and
 removes only what you select after a dry-run preview.
 
-Official GitHub: https://github.com/ARJ-CODEX
-
 ## Highlights
 
 - **Overview** — a privacy score driven by concrete findings, with counts for
@@ -50,8 +48,8 @@ See [GUIDE.md](GUIDE.md). The same guide is available inside the app.
 
 ## Pro and sponsoring
 
-This build is fully usable for free. Pro and sponsor paths are planned
-architecture only; no checkout, wallet, or license activation is active.
+This build is fully usable for free. A Pro tier is planned architecture
+only; no Pro checkout or license activation is active. To support A.R.J, use the coffee icon in the app, which opens the official donate page: https://arj-donate.pages.dev.
 
 ## License
 
@@ -62,6 +60,13 @@ Proprietary A.R.J License. See [LICENSE](LICENSE).
 A verified bug reporter may opt in to be credited by chosen display name and
 GitHub profile as a development contributor. A.R.J remains the owner. See
 [CONTRIBUTING.md](CONTRIBUTING.md) and [CONTRIBUTORS.md](CONTRIBUTORS.md).
+
+## Version 1.0.3 — A.R.J links
+
+The app menu carries the A.R.J link icons — GitHub, the A.R.J apps home and the coffee donate icon — with © A.R.J below them.
+
+Download PrivacyForge 1.0.3 (AppImage or .deb, Linux x86_64, unsigned) from the official releases page:
+https://github.com/ARJ-CODEX/privacyforge/releases — verify your download against the published `SHA256SUMS` before installing.
 
 ## Version 1.0.2 — hardening update
 

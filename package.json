@@ -1,6 +1,6 @@
 {
   "name": "privacyforge",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "PrivacyForge by A.R.J: Ubuntu privacy audit, preview-first cleanup, autostart and permissions review, and metadata cleaning.",
   "author": "A.R.J",
   "homepage": "https://github.com/ARJ-CODEX",
@@ -40,6 +40,8 @@
       "guide.js",
       "icon-192.png",
       "icon-512.png",
+      "arj-donate.webp",
+      "arj-home.webp",
       "LICENSE",
       "GUIDE.md"
     ],
